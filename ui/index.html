@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pakas</title>
+<style>
+:root{--bg:#121316;--card:#1b1d22;--card2:#24272e;--text:#f1f2f5;--sub:#9da2ad;--line:#2c3038;--acc:#f28a1b;--acc2:#3a2a16;--good:#33c27a;--bad:#ef5350}
+@media (prefers-color-scheme:light){:root{--bg:#f5f5f7;--card:#fff;--card2:#f1f2f4;--text:#16181c;--sub:#5f6470;--line:#e4e5e9;--acc2:#fdebd6}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI Variable","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;user-select:none}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+header img{width:28px;height:28px}
+header b{font-size:17px;flex:1;cursor:pointer}
+.lang{display:flex;gap:2px}.lang button{border:0;background:none;padding:4px 8px;border-radius:8px;font-weight:700;font-size:12px;color:var(--sub);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--acc2);color:var(--acc)}
+main{flex:1;overflow:auto;padding:22px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px;margin:10px auto}
+.big{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 22px;text-align:center;cursor:pointer}
+.big:hover{border-color:var(--acc)}
+.big i{font-style:normal;font-size:46px;display:block}
+.big b{display:block;font-size:18px;margin:8px 0 4px}
+.big span{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 auto 14px;max-width:900px}
+.card h2{font-size:15px;margin:0 0 10px}
+.btn{border:0;border-radius:10px;padding:9px 15px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.light{background:var(--card2);color:var(--text)}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--sub);font-size:13px}
+.it{display:flex;align-items:center;gap:10px;padding:7px 6px;border-bottom:1px solid var(--line);border-radius:6px}
+.it:hover{background:var(--card2)}
+.it .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default}
+.it .n.dir{cursor:pointer;font-weight:600}
+.it .s{width:90px;text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+.it .d{width:110px;text-align:right;color:var(--sub);font-size:12.5px}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc)}
+.crumb{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.crumb button{border:0;background:var(--card2);border-radius:8px;padding:3px 9px;cursor:pointer}
+input.i,select.i{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;min-width:0}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 2px}
+.stats div b{display:block;font-size:17px}.stats div span{color:var(--sub);font-size:12px}
+.over{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:50}
+.box{background:var(--card);border-radius:18px;padding:22px;width:min(480px,92vw);border:1px solid var(--line)}
+.box h2{margin:0 0 12px;font-size:17px}
+.bar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .2s}
+.ok{color:var(--good)}.fail{color:var(--bad)}
+.recent .it{cursor:pointer}
+.hide{display:none!important}
+.levels{display:flex;gap:6px}.levels button{border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:6px 10px;cursor:pointer}
+.levels button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
+.file{word-break:break-all;font-size:12.5px;color:var(--sub);min-height:18px}
+</style>
+</head>
+<body>
+<header><img src="icon.png" alt=""><b id="home">Pakas</b><button class="btn small light" id="settingsBtn">⚙️</button><div class="lang" id="lang"></div></header>
+<main id="main"></main>
+<div id="layer"></div>
+<script>
+'use strict';
+const TOKEN = location.hash.slice(1);
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const api = async (p, body) => (await fetch('/api/' + p, { method: body === undefined ? 'GET' : 'POST', headers: { 'X-Pakas': TOKEN, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })).json();
+const T = {
+  lt: {
+    open: 'Atidaryti archyvą', openD: 'ZIP, 7Z, RAR, TAR, GZ, XZ, ZST ir kiti', make: 'Sukurti archyvą', makeD: 'Suspausk failus ir aplankus į ZIP ar TAR', recent: 'Neseniai naudoti',
+    files: 'failai', size: 'Dydis', packed: 'Suspausta', unpacked: 'Išskleista', ratio: 'Suspaudimas', format: 'Formatas', encrypted: 'Su slaptažodžiu', name: 'Pavadinimas', modified: 'Pakeista',
+    extractAll: 'Išskleisti viską…', extractHere: 'Išskleisti čia', extractSel: 'Išskleisti pažymėtus…', test: 'Patikrinti', search: 'Ieškoti…', back: '← Atgal', root: 'Archyvas',
+    password: 'Slaptažodis', needPw: 'Šis archyvas apsaugotas slaptažodžiu.', wrongPw: 'Neteisingas slaptažodis.', ok: 'Gerai', cancel: 'Atšaukti',
+    addFiles: '+ Failai', addFolder: '+ Aplankas', nothingYet: 'Pridėk failų ar aplankų.', archiveName: 'Archyvo pavadinimas', level: 'Suspaudimas', levels: ['Greitai', 'Įprastai', 'Geriausiai'],
+    pwOpt: 'Slaptažodis (nebūtina, tik ZIP, AES-256)', create: 'Sukurti', saveNext: 'Archyvas bus išsaugotas šalia pirmojo failo.', remove: 'Pašalinti',
+    extracting: 'Išskleidžiama…', creating: 'Kuriamas archyvas…', testing: 'Tikrinama…', done: 'Baigta!', failed: 'Nepavyko', cancelled: 'Atšaukta', openFolder: 'Atidaryti aplanką', showFile: 'Rodyti failą', close: 'Uždaryti', openIt: 'Atidaryti',
+    testOk: 'Archyvas sveikas – visi failai perskaityti be klaidų.', testBad: 'Sugadinti failai:', speed: 'Greitis', left: 'liko',
+    errFormat: 'Šio failo formato neatpažįstu.', errBusy: 'Jau vykdoma kita užduotis.', errPwZip: 'Slaptažodį galima uždėti tik ZIP archyvui.',
+    settings: 'Nustatymai', lang: 'Kalba', shell: 'Dešinio pelės klavišo meniu', shellD: 'Prideda „Atidaryti su Pakas“, „Išskleisti čia“ ir „Suspausti į ZIP“ prie failų meniu (Windows 11 – „Rodyti daugiau parinkčių“).', on: 'Įjungta', off: 'Išjungta',
+    about: 'Pakas – nemokama atviro kodo archyvų programa. Atidaro ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST; kuria ZIP (su AES-256 slaptažodžiu) ir TAR.GZ / TAR.XZ / TAR.ZST.', checkUpd: 'Tikrinti atnaujinimus', newVer: 'Yra nauja versija', install: 'Įdiegti', upToDate: 'Naujausia versija',
+    folderItems: (n) => `${n} el.`,
+  },
+  en: {
+    open: 'Open an archive', openD: 'ZIP, 7Z, RAR, TAR, GZ, XZ, ZST and more', make: 'Create an archive', makeD: 'Compress files and folders to ZIP or TAR', recent: 'Recent',
+    files: 'files', size: 'Size', packed: 'Packed', unpacked: 'Unpacked', ratio: 'Compression', format: 'Format', encrypted: 'Password protected', name: 'Name', modified: 'Modified',
+    extractAll: 'Extract all…', extractHere: 'Extract here', extractSel: 'Extract selected…', test: 'Test', search: 'Search…', back: '← Back', root: 'Archive',
+    password: 'Password', needPw: 'This archive is protected with a password.', wrongPw: 'Wrong password.', ok: 'OK', cancel: 'Cancel',
+    addFiles: '+ Files', addFolder: '+ Folder', nothingYet: 'Add files or folders.', archiveName: 'Archive name', level: 'Compression', levels: ['Fast', 'Normal', 'Best'],
+    pwOpt: 'Password (optional, ZIP only, AES-256)', create: 'Create', saveNext: 'The archive is saved next to the first file.', remove: 'Remove',
+    extracting: 'Extracting…', creating: 'Creating the archive…', testing: 'Testing…', done: 'Done!', failed: 'Failed', cancelled: 'Cancelled', openFolder: 'Open folder', showFile: 'Show file', close: 'Close', openIt: 'Open',
+    testOk: 'The archive is fine: every file was read without errors.', testBad: 'Damaged files:', speed: 'Speed', left: 'left',
+    errFormat: 'I do not recognise this file type.', errBusy: 'Another job is running.', errPwZip: 'Only ZIP archives can have a password.',
+    settings: 'Settings', lang: 'Language', shell: 'Right-click menu', shellD: 'Adds “Open with Pakas”, “Extract here” and “Compress to ZIP” to the file menu (on Windows 11 under “Show more options”).', on: 'On', off: 'Off',
+    about: 'Pakas is a free, open-source archive app. Opens ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST; creates ZIP (with an AES-256 password) and TAR.GZ / TAR.XZ / TAR.ZST.', checkUpd: 'Check for updates', newVer: 'New version available', install: 'Install', upToDate: 'Up to date',
+    folderItems: (n) => `${n} items`,
+  },
+  ru: {
+    open: 'Открыть архив', openD: 'ZIP, 7Z, RAR, TAR, GZ, XZ, ZST и другие', make: 'Создать архив', makeD: 'Сжать файлы и папки в ZIP или TAR', recent: 'Недавние',
+    files: 'файлов', size: 'Размер', packed: 'Сжато', unpacked: 'Распаковано', ratio: 'Сжатие', format: 'Формат', encrypted: 'С паролем', name: 'Имя', modified: 'Изменён',
+    extractAll: 'Распаковать всё…', extractHere: 'Распаковать сюда', extractSel: 'Распаковать отмеченные…', test: 'Проверить', search: 'Поиск…', back: '← Назад', root: 'Архив',
+    password: 'Пароль', needPw: 'Этот архив защищён паролем.', wrongPw: 'Неверный пароль.', ok: 'OK', cancel: 'Отмена',
+    addFiles: '+ Файлы', addFolder: '+ Папка', nothingYet: 'Добавь файлы или папки.', archiveName: 'Имя архива', level: 'Сжатие', levels: ['Быстро', 'Обычно', 'Максимум'],
+    pwOpt: 'Пароль (необязательно, только ZIP, AES-256)', create: 'Создать', saveNext: 'Архив сохранится рядом с первым файлом.', remove: 'Убрать',
+    extracting: 'Распаковка…', creating: 'Создание архива…', testing: 'Проверка…', done: 'Готово!', failed: 'Не удалось', cancelled: 'Отменено', openFolder: 'Открыть папку', showFile: 'Показать файл', close: 'Закрыть', openIt: 'Открыть',
+    testOk: 'Архив в порядке: все файлы прочитаны без ошибок.', testBad: 'Повреждённые файлы:', speed: 'Скорость', left: 'осталось',
+    errFormat: 'Не знаю этот тип файла.', errBusy: 'Уже выполняется другая задача.', errPwZip: 'Пароль можно поставить только на ZIP.',
+    settings: 'Настройки', lang: 'Язык', shell: 'Меню правой кнопки мыши', shellD: 'Добавляет «Открыть в Pakas», «Распаковать сюда» и «Сжать в ZIP» в меню файлов (в Windows 11 — «Показать дополнительные параметры»).', on: 'Вкл.', off: 'Выкл.',
+    about: 'Pakas — бесплатный архиватор с открытым кодом. Открывает ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST; создаёт ZIP (с паролем AES-256) и TAR.GZ / TAR.XZ / TAR.ZST.', checkUpd: 'Проверить обновления', newVer: 'Есть новая версия', install: 'Установить', upToDate: 'Последняя версия',
+    folderItems: (n) => `${n} эл.`,
+  },
+};
+let LANG = new URLSearchParams(location.search).get('lang') || 'en';
+if (!T[LANG]) LANG = 'en';
+const t = (k) => T[LANG][k] ?? T.en[k] ?? k;
+const LOC = { lt: 'lt-LT', en: 'en-GB', ru: 'ru-RU' };
+const nf = (v, d = 0) => Number(v || 0).toLocaleString(LOC[LANG], { maximumFractionDigits: d });
+const size = (b) => b < 0 ? '–' : b >= 1073741824 ? nf(b / 1073741824, 2) + ' GB' : b >= 1048576 ? nf(b / 1048576, 1) + ' MB' : b >= 1024 ? nf(b / 1024, 0) + ' KB' : nf(b) + ' B';
+const base = (p) => p.split(/[\\/]/).pop();
+let STATE = {}, ARCH = null, PW = '', DIR = '', SEL = new Set(), Q = '', MAKE = { paths: [], info: {} };
+
+function langBar() {
+  $('#lang').innerHTML = ['lt', 'en', 'ru'].map((l) => `<button data-l="${l}" aria-pressed="${l === LANG}">${l.toUpperCase()}</button>`).join('');
+  $$('#lang button').forEach((b) => (b.onclick = () => { LANG = b.dataset.l; document.documentElement.lang = LANG; api('settings', { lang: LANG }); langBar(); VIEW(); }));
+}
+let VIEW = home;
+
+async function home() {
+  VIEW = home; ARCH = null;
+  STATE = await api('state');
+  const rec = STATE.settings?.recent || [];
+  $('#main').innerHTML = `
+    ${STATE.update?.newer ? `<div class="card row"><b style="flex:1">⬆️ ${esc(t('newVer'))}: v${esc(STATE.update.latest)}</b><button class="btn small" id="upd">${esc(t('install'))}</button></div>` : ''}
+    <div class="hero"><div class="big" id="openBtn"><i>📂</i><b>${esc(t('open'))}</b><span>${esc(t('openD'))}</span></div><div class="big" id="makeBtn"><i>🗜️</i><b>${esc(t('make'))}</b><span>${esc(t('makeD'))}</span></div></div>
+    ${rec.length ? `<div class="card recent"><h2>${esc(t('recent'))}</h2>${rec.map((p) => `<div class="it" data-r="${esc(p)}"><span>🗃️</span><span class="n"><b>${esc(base(p))}</b> <span class="muted">${esc(p)}</span></span></div>`).join('')}</div>` : ''}`;
+  $('#openBtn').onclick = () => openArchive('');
+  $('#makeBtn').onclick = () => { MAKE = { paths: [], info: {} }; make(); };
+  $$('[data-r]').forEach((el) => (el.onclick = () => openArchive(el.dataset.r)));
+  if ($('#upd')) $('#upd').onclick = () => api('update/install', {});
+}
+
+async function openArchive(path, pw = '') {
+  const r = await api('open', { path, password: pw });
+  if (r.cancel) return;
+  if (r.error === 'password') return askPassword(pw ? t('wrongPw') : t('needPw'), (p) => openArchive(path || r.path, p));
+  if (r.error) return alert(r.error === 'format' ? t('errFormat') : t('failed') + ': ' + r.error);
+  ARCH = r; PW = pw; DIR = ''; SEL = new Set(); Q = '';
+  browse();
+}
+
+function askPassword(msg, cb) {
+  $('#layer').innerHTML = `<div class="over"><div class="box"><h2>🔒 ${esc(t('password'))}</h2><p class="muted">${esc(msg)}</p><input class="i" id="pw" type="password" style="width:100%" autocomplete="off">
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn light" id="pc">${esc(t('cancel'))}</button><button class="btn" id="po">${esc(t('ok'))}</button></div></div></div>`;
+  $('#pw').focus();
+  const done = () => { const v = $('#pw').value; $('#layer').innerHTML = ''; if (v) cb(v); };
+  $('#po').onclick = done; $('#pw').onkeydown = (e) => e.key === 'Enter' && done();
+  $('#pc').onclick = () => ($('#layer').innerHTML = '');
+}
+
+// the entries of one folder inside the archive (folders are made from the paths)
+function children(dir) {
+  const items = new Map();
+  for (const e of ARCH.entries) {
+    if (dir && !e.name.startsWith(dir + '/')) continue;
+    const rest = dir ? e.name.slice(dir.length + 1) : e.name;
+    if (!rest) continue;
+    const [head, ...more] = rest.split('/');
+    const full = dir ? dir + '/' + head : head;
+    if (more.length || e.dir) {
+      const it = items.get(full) || { name: full, dir: true, size: 0, count: 0, mod: e.mod };
+      if (!e.dir) { it.size += Math.max(0, e.size); it.count++; }
+      items.set(full, it);
+    } else items.set(full, { ...e });
+  }
+  return [...items.values()].sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name));
+}
+
+function browse() {
+  VIEW = browse;
+  const a = ARCH;
+  const list = Q ? a.entries.filter((e) => !e.dir && e.name.toLowerCase().includes(Q.toLowerCase())).slice(0, 500) : children(DIR);
+  const parts = DIR ? DIR.split('/') : [];
+  const ratio = a.total > 0 ? Math.max(0, 100 - (a.size / a.total) * 100) : 0;
+  $('#main').innerHTML = `
+    <div class="card"><div class="row"><button class="btn small light" id="back">${esc(t('back'))}</button><b style="flex:1;font-size:16px;word-break:break-all">🗃️ ${esc(base(a.path))}</b></div>
+      <div class="stats"><div><b>${esc(a.format.toUpperCase())}</b><span>${esc(t('format'))}</span></div><div><b>${nf(a.files)}</b><span>${esc(t('files'))}</span></div><div><b>${size(a.size)}</b><span>${esc(t('packed'))}</span></div><div><b>${size(a.total)}</b><span>${esc(t('unpacked'))}</span></div>${a.total > 0 ? `<div><b>${nf(ratio)}%</b><span>${esc(t('ratio'))}</span></div>` : ''}${a.enc ? `<div><b>🔒</b><span>${esc(t('encrypted'))}</span></div>` : ''}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="xa">📤 ${esc(t('extractAll'))}</button><button class="btn light" id="xh">${esc(t('extractHere'))}</button><button class="btn light" id="xs" ${SEL.size ? '' : 'disabled'}>${esc(t('extractSel'))} ${SEL.size ? '(' + SEL.size + ')' : ''}</button><button class="btn light" id="tt">✓ ${esc(t('test'))}</button>
+      <input class="i" id="q" placeholder="${esc(t('search'))}" value="${esc(Q)}" style="margin-left:auto;width:180px"></div></div>
+    <div class="card">
+      ${Q ? '' : `<div class="crumb"><button data-d="">${esc(t('root'))}</button>${parts.map((p, k) => `<span>›</span><button data-d="${esc(parts.slice(0, k + 1).join('/'))}">${esc(p)}</button>`).join('')}</div>`}
+      <div class="it" style="border-bottom:2px solid var(--line)"><input type="checkbox" id="all"><span class="n muted">${esc(t('name'))}</span><span class="s">${esc(t('size'))}</span><span class="d">${esc(t('modified'))}</span></div>
+      ${list.map((e) => `<div class="it"><input type="checkbox" data-sel="${esc(e.name)}" ${SEL.has(e.name) ? 'checked' : ''}><span class="n ${e.dir ? 'dir' : ''}" ${e.dir ? `data-d="${esc(e.name)}"` : ''}>${e.dir ? '📁' : e.enc ? '🔒' : '📄'} ${esc(Q ? e.name : base(e.name))}${e.dir ? ` <span class="muted">${esc(t('folderItems')(e.count))}</span>` : ''}</span><span class="s">${size(e.size)}</span><span class="d">${e.mod > 0 ? new Date(e.mod * 1000).toLocaleDateString(LOC[LANG]) : ''}</span></div>`).join('')}
+    </div>`;
+  $('#back').onclick = home;
+  $$('[data-d]').forEach((el) => (el.onclick = () => { DIR = el.dataset.d; browse(); }));
+  $$('[data-sel]').forEach((c) => (c.onchange = () => { c.checked ? SEL.add(c.dataset.sel) : SEL.delete(c.dataset.sel); browse(); }));
+  $('#all').onchange = (e) => { list.forEach((x) => (e.target.checked ? SEL.add(x.name) : SEL.delete(x.name))); browse(); };
+  let tm; $('#q').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { Q = e.target.value; browse(); const i = $('#q'); i.focus(); i.setSelectionRange(Q.length, Q.length); }, 250); };
+  const needPw = (go) => (a.enc && !PW ? askPassword(t('needPw'), (p) => { PW = p; go(); }) : go());
+  $('#xa').onclick = () => needPw(() => startJob('extract', { path: a.path, password: PW, pick: true }));
+  $('#xh').onclick = () => needPw(() => startJob('extract', { path: a.path, password: PW, here: true }));
+  $('#xs').onclick = () => needPw(() => startJob('extract', { path: a.path, password: PW, pick: true, names: [...SEL] }));
+  $('#tt').onclick = () => needPw(() => startJob('test', { path: a.path, password: PW }));
+}
+
+async function make() {
+  VIEW = make;
+  const fmt = MAKE.format || STATE.settings?.format || 'zip', lvl = MAKE.level ?? STATE.settings?.level ?? 2;
+  MAKE.format = fmt; MAKE.level = lvl;
+  const missing = MAKE.paths.filter((p) => !MAKE.info[p]);
+  if (missing.length) Object.assign(MAKE.info, await api('sizes', { paths: missing }));
+  const total = MAKE.paths.reduce((s, p) => s + (MAKE.info[p]?.size || 0), 0);
+  $('#main').innerHTML = `
+    <div class="card"><div class="row"><button class="btn small light" id="back">${esc(t('back'))}</button><b style="flex:1;font-size:16px">🗜️ ${esc(t('make'))}</b><button class="btn light" id="af">${esc(t('addFiles'))}</button><button class="btn light" id="ad">${esc(t('addFolder'))}</button></div></div>
+    <div class="card">${MAKE.paths.map((p, k) => `<div class="it"><span>${MAKE.info[p]?.dir ? '📁' : '📄'}</span><span class="n"><b>${esc(base(p))}</b> <span class="muted">${esc(p)}</span></span><span class="s">${size(MAKE.info[p]?.size || 0)}</span><button class="btn small light" data-rm="${k}">✕</button></div>`).join('') || `<p class="muted">${esc(t('nothingYet'))}</p>`}
+      ${MAKE.paths.length ? `<p class="muted" style="text-align:right;margin:8px 0 0">${size(total)}</p>` : ''}</div>
+    <div class="card">
+      <div class="row"><label style="flex:1;min-width:220px">${esc(t('archiveName'))}<br><input class="i" id="nm" style="width:100%" value="${esc(MAKE.name ?? (MAKE.paths[0] ? base(MAKE.paths[0]).replace(/\.[^.]+$/, '') : ''))}"></label>
+        <label>${esc(t('format'))}<br><select class="i" id="fm">${['zip', 'tar.gz', 'tar.xz', 'tar.zst', 'tar'].map((f) => `<option ${f === fmt ? 'selected' : ''}>${f}</option>`).join('')}</select></label></div>
+      <p style="margin:12px 0 4px">${esc(t('level'))}</p><div class="levels">${t('levels').map((l, k) => `<button data-lv="${k + 1}" aria-pressed="${k + 1 === lvl}">${esc(l)}</button>`).join('')}</div>
+      <label class="${fmt === 'zip' ? '' : 'hide'}"><p style="margin:12px 0 4px">🔒 ${esc(t('pwOpt'))}</p><input class="i" id="pw2" type="password" autocomplete="new-password" style="width:260px" value="${esc(MAKE.pw || '')}"></label>
+      <div class="row" style="margin-top:16px"><button class="btn" id="go" ${MAKE.paths.length ? '' : 'disabled'}>${esc(t('create'))}</button><span class="muted">${esc(t('saveNext'))}</span></div></div>`;
+  const keep = () => { MAKE.name = $('#nm').value; MAKE.pw = $('#pw2').value; };
+  $('#back').onclick = home;
+  $('#af').onclick = async () => { keep(); const r = await api('pick/files', {}); MAKE.paths.push(...r.filter((p) => !MAKE.paths.includes(p))); make(); };
+  $('#ad').onclick = async () => { keep(); const r = await api('pick/folder', {}); MAKE.paths.push(...r.filter((p) => !MAKE.paths.includes(p))); make(); };
+  $$('[data-rm]').forEach((b) => (b.onclick = () => { keep(); MAKE.paths.splice(+b.dataset.rm, 1); make(); }));
+  $('#fm').onchange = (e) => { keep(); MAKE.format = e.target.value; make(); };
+  $$('[data-lv]').forEach((b) => (b.onclick = () => { keep(); MAKE.level = +b.dataset.lv; make(); }));
+  $('#go').onclick = () => { keep(); startJob('create', { paths: MAKE.paths, name: MAKE.name, format: MAKE.format, level: MAKE.level, password: MAKE.format === 'zip' ? MAKE.pw : '' }); };
+}
+
+async function startJob(kind, body) {
+  const r = await api(kind, body);
+  if (r.cancel) return;
+  if (r.error) return alert(r.error === 'busy' ? t('errBusy') : r.error === 'password-zip' ? t('errPwZip') : r.error === 'format' ? t('errFormat') : t('failed') + ': ' + r.error);
+  const title = { extract: t('extracting'), create: t('creating'), test: t('testing') }[kind];
+  $('#layer').innerHTML = `<div class="over"><div class="box"><h2 id="jt">${esc(title)}</h2><div class="bar"><i id="jb" style="width:0"></i></div><div class="row muted"><span id="jp" style="flex:1">0%</span><span id="js"></span></div><p class="file" id="jf"></p><div class="row" style="justify-content:flex-end" id="ja"><button class="btn light" id="jc">${esc(t('cancel'))}</button></div></div></div>`;
+  $('#jc').onclick = () => api('cancel', {});
+  const tick = async () => {
+    const p = await api('job');
+    const pct = p.total > 0 ? Math.min(100, (p.done / p.total) * 100) : 0;
+    const secs = Math.max(0.2, ((p.ended || Date.now()) - p.started) / 1000), spd = p.done / secs;
+    $('#jb').style.width = (p.ended ? 100 : pct) + '%';
+    $('#jp').textContent = `${nf(pct)}% · ${size(p.done)} / ${size(p.total)}`;
+    $('#js').textContent = spd > 0 ? `${size(spd)}/s${!p.ended && spd > 0 && p.total > p.done ? ' · ' + Math.ceil((p.total - p.done) / spd) + ' s ' + t('left') : ''}` : '';
+    $('#jf').textContent = p.file || '';
+    if (!p.ended) return setTimeout(tick, 250);
+    const err = p.error;
+    $('#jt').innerHTML = err ? `<span class="${err === 'cancelled' ? '' : 'fail'}">${esc(err === 'cancelled' ? t('cancelled') : err === 'password' ? t('wrongPw') : t('failed'))}</span>` : `<span class="ok">✓ ${esc(t('done'))}</span>`;
+    if (err && !['cancelled', 'password'].includes(err)) $('#jf').textContent = err;
+    if (kind === 'test' && !err) $('#jf').innerHTML = p.bad?.length ? `<span class="fail">${esc(t('testBad'))}</span><br>${p.bad.map(esc).join('<br>')}` : `<span class="ok">${esc(t('testOk'))}</span>`;
+    if (err === 'password') PW = '';
+    $('#ja').innerHTML = `${!err && p.result && kind === 'extract' ? `<button class="btn" id="of">${esc(t('openFolder'))}</button>` : ''}${!err && p.result && kind === 'create' ? `<button class="btn light" id="oa">${esc(t('openIt'))}</button><button class="btn" id="of">${esc(t('showFile'))}</button>` : ''}<button class="btn light" id="cl">${esc(t('close'))}</button>`;
+    if ($('#of')) $('#of').onclick = () => api('reveal', { path: p.result });
+    if ($('#oa')) $('#oa').onclick = () => { $('#layer').innerHTML = ''; openArchive(p.result); };
+    $('#cl').onclick = () => { $('#layer').innerHTML = ''; if (kind === 'create' && !err) { MAKE = { paths: [], info: {} }; home(); } };
+  };
+  tick();
+}
+
+async function settings() {
+  VIEW = settings;
+  STATE = await api('state');
+  $('#main').innerHTML = `<div class="card"><div class="row"><button class="btn small light" id="back">${esc(t('back'))}</button><b style="font-size:16px">⚙️ ${esc(t('settings'))}</b></div></div>
+    ${STATE.os === 'windows' ? `<div class="card"><h2>${esc(t('shell'))}</h2><p class="muted">${esc(t('shellD'))}</p><div class="row"><button class="btn ${STATE.shell ? '' : 'light'}" data-sh="1">${esc(t('on'))}</button><button class="btn ${STATE.shell ? 'light' : ''}" data-sh="0">${esc(t('off'))}</button></div></div>` : ''}
+    <div class="card"><h2>Pakas v${esc(STATE.version)}</h2><p class="muted">${esc(t('about'))}</p><div class="row"><button class="btn light" id="cu">${esc(t('checkUpd'))}</button><span id="ur"></span></div><p class="muted"><a href="https://github.com/Vakajank-cy/pakas" target="_blank" style="color:var(--acc)">GitHub</a> · MIT</p></div>`;
+  $('#back').onclick = home;
+  $$('[data-sh]').forEach((b) => (b.onclick = async () => { const r = await api('shell', { on: b.dataset.sh === '1' }); if (r.error) alert(t('failed')); settings(); }));
+  $('#cu').onclick = async () => { $('#ur').textContent = '…'; const u = await api('update/check', {}); $('#ur').innerHTML = u.newer ? `<b>${esc(t('newVer'))}: v${esc(u.latest)}</b> <button class="btn small" id="ui">${esc(t('install'))}</button>` : esc(u.error ? t('failed') : t('upToDate')); if ($('#ui')) $('#ui').onclick = () => api('update/install', {}); };
+}
+
+$('#home').onclick = home;
+$('#settingsBtn').onclick = settings;
+document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input')) e.preventDefault(); });
+(async () => {
+  document.documentElement.lang = LANG; langBar();
+  STATE = await api('state');
+  const s = STATE.start;
+  if (s?.mode === 'open') return openArchive(s.path);
+  if (s?.mode === 'extract') {
+    await home();
+    const r = await api('open', { path: s.path });
+    const go = (pw) => startJob('extract', { path: s.path, here: true, password: pw });
+    if (r.error === 'password' || r.enc) return askPassword(t('needPw'), go);
+    if (r.error) return alert(r.error === 'format' ? t('errFormat') : t('failed'));
+    return go('');
+  }
+  if (s?.mode === 'zip') { STATE.settings.format = 'zip'; MAKE = { paths: s.paths, info: {} }; await make(); return startJob('create', { paths: s.paths, name: '', format: 'zip', level: 2, password: '' }); }
+  home();
+})();
+</script>
+</body>
+</html>
