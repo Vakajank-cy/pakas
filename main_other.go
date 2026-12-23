@@ -2,7 +2,7 @@
 
 package main
 
-// Pakas on a Mac or Linux computer: the same page in its own window.
+// Zipbox on a Mac or Linux computer: the same page in its own window.
 
 import (
 	"encoding/json"
@@ -31,7 +31,7 @@ func main() {
 	app.extra = extraAPI
 	url, err := app.serve()
 	if err != nil {
-		os.Stderr.WriteString("Pakas: " + err.Error() + "\n")
+		os.Stderr.WriteString("Zipbox: " + err.Error() + "\n")
 		os.Exit(1)
 	}
 	go updateLoop()

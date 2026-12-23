@@ -47,22 +47,22 @@ func osa(script string) string {
 
 func pickArchive() string {
 	if isMac {
-		return osa(`POSIX path of (choose file with prompt "Pakas")`)
+		return osa(`POSIX path of (choose file with prompt "Zipbox")`)
 	}
-	return zenity("--file-selection", "--title=Pakas")
+	return zenity("--file-selection", "--title=Zipbox")
 }
 
 func pickFiles() []string {
 	var s string
 	if isMac {
-		s = osa(`set fs to choose file with prompt "Pakas" with multiple selections allowed
+		s = osa(`set fs to choose file with prompt "Zipbox" with multiple selections allowed
 set out to ""
 repeat with f in fs
 set out to out & POSIX path of f & linefeed
 end repeat
 return out`)
 	} else {
-		s = strings.ReplaceAll(zenity("--file-selection", "--multiple", "--separator=\n", "--title=Pakas"), "\r", "")
+		s = strings.ReplaceAll(zenity("--file-selection", "--multiple", "--separator=\n", "--title=Zipbox"), "\r", "")
 	}
 	var out []string
 	for _, l := range strings.Split(s, "\n") {
@@ -75,9 +75,9 @@ return out`)
 
 func pickFolder(start string) string {
 	if isMac {
-		return strings.TrimSuffix(osa(`POSIX path of (choose folder with prompt "Pakas")`), "/")
+		return strings.TrimSuffix(osa(`POSIX path of (choose folder with prompt "Zipbox")`), "/")
 	}
-	return zenity("--file-selection", "--directory", "--title=Pakas")
+	return zenity("--file-selection", "--directory", "--title=Zipbox")
 }
 
 func revealPath(p string) {

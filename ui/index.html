@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pakas</title>
+<title>Zipbox</title>
 <style>
 :root{--bg:#121316;--card:#1b1d22;--card2:#24272e;--text:#f1f2f5;--sub:#9da2ad;--line:#2c3038;--acc:#f28a1b;--acc2:#3a2a16;--good:#33c27a;--bad:#ef5350}
 @media (prefers-color-scheme:light){:root{--bg:#f5f5f7;--card:#fff;--card2:#f1f2f4;--text:#16181c;--sub:#5f6470;--line:#e4e5e9;--acc2:#fdebd6}}
@@ -56,7 +56,7 @@ input.i,select.i{border:1px solid var(--line);background:var(--card2);border-rad
 </style>
 </head>
 <body>
-<header><img src="icon.png" alt=""><b id="home">Pakas</b><button class="btn small light" id="settingsBtn">⚙️</button><div class="lang" id="lang"></div></header>
+<header><img src="icon.png" alt=""><b id="home">Zipbox</b><button class="btn small light" id="settingsBtn">⚙️</button><div class="lang" id="lang"></div></header>
 <main id="main"></main>
 <div id="layer"></div>
 <script>
@@ -64,7 +64,7 @@ input.i,select.i{border:1px solid var(--line);background:var(--card2);border-rad
 const TOKEN = location.hash.slice(1);
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const api = async (p, body) => (await fetch('/api/' + p, { method: body === undefined ? 'GET' : 'POST', headers: { 'X-Pakas': TOKEN, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })).json();
+const api = async (p, body) => (await fetch('/api/' + p, { method: body === undefined ? 'GET' : 'POST', headers: { 'X-Zipbox': TOKEN, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })).json();
 const T = {
   lt: {
     open: 'Atidaryti archyvą', openD: 'ZIP, 7Z, RAR, TAR, GZ, XZ, ZST ir kiti', make: 'Sukurti archyvą', makeD: 'Suspausk failus ir aplankus į ZIP ar TAR', recent: 'Neseniai naudoti',
@@ -76,8 +76,8 @@ const T = {
     extracting: 'Išskleidžiama…', creating: 'Kuriamas archyvas…', testing: 'Tikrinama…', done: 'Baigta!', failed: 'Nepavyko', cancelled: 'Atšaukta', openFolder: 'Atidaryti aplanką', showFile: 'Rodyti failą', close: 'Uždaryti', openIt: 'Atidaryti',
     testOk: 'Archyvas sveikas – visi failai perskaityti be klaidų.', testBad: 'Sugadinti failai:', speed: 'Greitis', left: 'liko',
     errFormat: 'Šio failo formato neatpažįstu.', errBusy: 'Jau vykdoma kita užduotis.', errPwZip: 'Slaptažodį galima uždėti tik ZIP archyvui.',
-    settings: 'Nustatymai', lang: 'Kalba', shell: 'Dešinio pelės klavišo meniu', shellD: 'Prideda „Atidaryti su Pakas“, „Išskleisti čia“ ir „Suspausti į ZIP“ prie failų meniu (Windows 11 – „Rodyti daugiau parinkčių“).', on: 'Įjungta', off: 'Išjungta',
-    about: 'Pakas – nemokama atviro kodo archyvų programa. Atidaro ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST; kuria ZIP (su AES-256 slaptažodžiu) ir TAR.GZ / TAR.XZ / TAR.ZST.', checkUpd: 'Tikrinti atnaujinimus', newVer: 'Yra nauja versija', install: 'Įdiegti', upToDate: 'Naujausia versija',
+    settings: 'Nustatymai', lang: 'Kalba', shell: 'Dešinio pelės klavišo meniu', shellD: 'Prideda „Atidaryti su Zipbox“, „Išskleisti čia“ ir „Suspausti į ZIP“ prie failų meniu (Windows 11 – „Rodyti daugiau parinkčių“).', on: 'Įjungta', off: 'Išjungta',
+    about: 'Zipbox – nemokama atviro kodo archyvų programa. Atidaro ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST; kuria ZIP (su AES-256 slaptažodžiu) ir TAR.GZ / TAR.XZ / TAR.ZST.', checkUpd: 'Tikrinti atnaujinimus', newVer: 'Yra nauja versija', install: 'Įdiegti', upToDate: 'Naujausia versija',
     folderItems: (n) => `${n} el.`,
   },
   en: {
@@ -90,8 +90,8 @@ const T = {
     extracting: 'Extracting…', creating: 'Creating the archive…', testing: 'Testing…', done: 'Done!', failed: 'Failed', cancelled: 'Cancelled', openFolder: 'Open folder', showFile: 'Show file', close: 'Close', openIt: 'Open',
     testOk: 'The archive is fine: every file was read without errors.', testBad: 'Damaged files:', speed: 'Speed', left: 'left',
     errFormat: 'I do not recognise this file type.', errBusy: 'Another job is running.', errPwZip: 'Only ZIP archives can have a password.',
-    settings: 'Settings', lang: 'Language', shell: 'Right-click menu', shellD: 'Adds “Open with Pakas”, “Extract here” and “Compress to ZIP” to the file menu (on Windows 11 under “Show more options”).', on: 'On', off: 'Off',
-    about: 'Pakas is a free, open-source archive app. Opens ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST; creates ZIP (with an AES-256 password) and TAR.GZ / TAR.XZ / TAR.ZST.', checkUpd: 'Check for updates', newVer: 'New version available', install: 'Install', upToDate: 'Up to date',
+    settings: 'Settings', lang: 'Language', shell: 'Right-click menu', shellD: 'Adds “Open with Zipbox”, “Extract here” and “Compress to ZIP” to the file menu (on Windows 11 under “Show more options”).', on: 'On', off: 'Off',
+    about: 'Zipbox is a free, open-source archive app. Opens ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST; creates ZIP (with an AES-256 password) and TAR.GZ / TAR.XZ / TAR.ZST.', checkUpd: 'Check for updates', newVer: 'New version available', install: 'Install', upToDate: 'Up to date',
     folderItems: (n) => `${n} items`,
   },
   ru: {
@@ -104,8 +104,8 @@ const T = {
     extracting: 'Распаковка…', creating: 'Создание архива…', testing: 'Проверка…', done: 'Готово!', failed: 'Не удалось', cancelled: 'Отменено', openFolder: 'Открыть папку', showFile: 'Показать файл', close: 'Закрыть', openIt: 'Открыть',
     testOk: 'Архив в порядке: все файлы прочитаны без ошибок.', testBad: 'Повреждённые файлы:', speed: 'Скорость', left: 'осталось',
     errFormat: 'Не знаю этот тип файла.', errBusy: 'Уже выполняется другая задача.', errPwZip: 'Пароль можно поставить только на ZIP.',
-    settings: 'Настройки', lang: 'Язык', shell: 'Меню правой кнопки мыши', shellD: 'Добавляет «Открыть в Pakas», «Распаковать сюда» и «Сжать в ZIP» в меню файлов (в Windows 11 — «Показать дополнительные параметры»).', on: 'Вкл.', off: 'Выкл.',
-    about: 'Pakas — бесплатный архиватор с открытым кодом. Открывает ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST; создаёт ZIP (с паролем AES-256) и TAR.GZ / TAR.XZ / TAR.ZST.', checkUpd: 'Проверить обновления', newVer: 'Есть новая версия', install: 'Установить', upToDate: 'Последняя версия',
+    settings: 'Настройки', lang: 'Язык', shell: 'Меню правой кнопки мыши', shellD: 'Добавляет «Открыть в Zipbox», «Распаковать сюда» и «Сжать в ZIP» в меню файлов (в Windows 11 — «Показать дополнительные параметры»).', on: 'Вкл.', off: 'Выкл.',
+    about: 'Zipbox — бесплатный архиватор с открытым кодом. Открывает ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST; создаёт ZIP (с паролем AES-256) и TAR.GZ / TAR.XZ / TAR.ZST.', checkUpd: 'Проверить обновления', newVer: 'Есть новая версия', install: 'Установить', upToDate: 'Последняя версия',
     folderItems: (n) => `${n} эл.`,
   },
 };
@@ -263,7 +263,7 @@ async function settings() {
   STATE = await api('state');
   $('#main').innerHTML = `<div class="card"><div class="row"><button class="btn small light" id="back">${esc(t('back'))}</button><b style="font-size:16px">⚙️ ${esc(t('settings'))}</b></div></div>
     ${STATE.os === 'windows' ? `<div class="card"><h2>${esc(t('shell'))}</h2><p class="muted">${esc(t('shellD'))}</p><div class="row"><button class="btn ${STATE.shell ? '' : 'light'}" data-sh="1">${esc(t('on'))}</button><button class="btn ${STATE.shell ? 'light' : ''}" data-sh="0">${esc(t('off'))}</button></div></div>` : ''}
-    <div class="card"><h2>Pakas v${esc(STATE.version)}</h2><p class="muted">${esc(t('about'))}</p><div class="row"><button class="btn light" id="cu">${esc(t('checkUpd'))}</button><span id="ur"></span></div><p class="muted"><a href="https://github.com/Vakajank-cy/pakas" target="_blank" style="color:var(--acc)">GitHub</a> · MIT</p></div>`;
+    <div class="card"><h2>Zipbox v${esc(STATE.version)}</h2><p class="muted">${esc(t('about'))}</p><div class="row"><button class="btn light" id="cu">${esc(t('checkUpd'))}</button><span id="ur"></span></div><p class="muted"><a href="https://github.com/Vakajank-cy/pakas" target="_blank" style="color:var(--acc)">GitHub</a> · MIT</p></div>`;
   $('#back').onclick = home;
   $$('[data-sh]').forEach((b) => (b.onclick = async () => { const r = await api('shell', { on: b.dataset.sh === '1' }); if (r.error) alert(t('failed')); settings(); }));
   $('#cu').onclick = async () => { $('#ur').textContent = '…'; const u = await api('update/check', {}); $('#ur').innerHTML = u.newer ? `<b>${esc(t('newVer'))}: v${esc(u.latest)}</b> <button class="btn small" id="ui">${esc(t('install'))}</button>` : esc(u.error ? t('failed') : t('upToDate')); if ($('#ui')) $('#ui').onclick = () => api('update/install', {}); };

@@ -56,7 +56,7 @@ func openDialog(multi bool, filter *uint16) []string {
 	ch := make(chan []string, 1)
 	onUI(func() {
 		buf := make([]uint16, 65536)
-		ofn := openFileName{Owner: hwnd, Filter: filter, File: &buf[0], MaxFile: uint32(len(buf)), Title: u16("Pakas"),
+		ofn := openFileName{Owner: hwnd, Filter: filter, File: &buf[0], MaxFile: uint32(len(buf)), Title: u16("Zipbox"),
 			Flags: 0x00080000 | 0x00001000 | 0x00000800 | 0x00000008} // EXPLORER | FILEMUSTEXIST | PATHMUSTEXIST | NOCHANGEDIR
 		if multi {
 			ofn.Flags |= 0x00000200 // ALLOWMULTISELECT
@@ -156,9 +156,9 @@ var shellLang = "en"
 
 func shellText(key string) string {
 	t := map[string]map[string]string{
-		"open":    {"lt": "Atidaryti su Pakas", "en": "Open with Pakas", "ru": "Открыть в Pakas"},
-		"extract": {"lt": "Išskleisti čia (Pakas)", "en": "Extract here (Pakas)", "ru": "Распаковать сюда (Pakas)"},
-		"zip":     {"lt": "Suspausti į ZIP (Pakas)", "en": "Compress to ZIP (Pakas)", "ru": "Сжать в ZIP (Pakas)"},
+		"open":    {"lt": "Atidaryti su Zipbox", "en": "Open with Zipbox", "ru": "Открыть в Zipbox"},
+		"extract": {"lt": "Išskleisti čia (Zipbox)", "en": "Extract here (Zipbox)", "ru": "Распаковать сюда (Zipbox)"},
+		"zip":     {"lt": "Suspausti į ZIP (Zipbox)", "en": "Compress to ZIP (Zipbox)", "ru": "Сжать в ZIP (Zipbox)"},
 	}[key]
 	if v := t[shellLang]; v != "" {
 		return v
@@ -205,7 +205,7 @@ func shellOn() bool {
 	return true
 }
 
-// setShell adds (or removes) "Open with Pakas", "Extract here" and "Compress to ZIP" to the right-click menu, only for this user.
+// setShell adds (or removes) "Open with Zipbox", "Extract here" and "Compress to ZIP" to the right-click menu, only for this user.
 func setShell(on bool) error {
 	exe, _ := os.Executable()
 	q := `"` + exe + `"`
@@ -228,9 +228,9 @@ func setShell(on bool) error {
 		return err
 	}
 	setVerb("Directory", "Pakas.Zip", shellText("zip"), q+` --zip "%1"`, exe)
-	// a file type so Pakas is offered in "Open with"
+	// a file type so Zipbox is offered in "Open with"
 	if k, _, err := registry.CreateKey(registry.CURRENT_USER, classes+`\Pakas.Archive`, registry.SET_VALUE); err == nil {
-		k.SetStringValue("", "Pakas archive")
+		k.SetStringValue("", "Zipbox archive")
 		k.Close()
 	}
 	if k, _, err := registry.CreateKey(registry.CURRENT_USER, classes+`\Pakas.Archive\DefaultIcon`, registry.SET_VALUE); err == nil {

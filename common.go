@@ -6,7 +6,7 @@ import (
 )
 
 var (
-	assetRx  = regexp.MustCompile(`(?i)^Pakas\.exe$`)
+	assetRx  = regexp.MustCompile(`(?i)^Zipbox\.exe$`)
 	upd      UpdateInfo
 	updateMu sync.Mutex
 )

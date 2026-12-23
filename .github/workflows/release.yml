@@ -17,17 +17,21 @@ jobs:
           go-version-file: go.mod
       - run: go vet ./... && GOOS=windows go vet ./...
       - run: go test ./...
-      - run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.appVersion=${{ inputs.tag }}" -o Pakas.exe .
+      - run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.appVersion=${{ inputs.tag }}" -o Zipbox.exe .
+      # installed copies of Pakas (the old name) look for this file when they update themselves
+      - run: cp Zipbox.exe Pakas.exe
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
-          name: Pakas ${{ inputs.tag }}
+          name: Zipbox ${{ inputs.tag }}
           make_latest: true
           body: |
-            **Windows:** download **Pakas.exe** and run it (Windows 10 / 11, 64-bit). No installation needed. In ⚙️ Settings you can add Pakas to the right-click menu. If Windows SmartScreen appears: **More info → Run anyway**.
+            **Windows:** download **Zipbox.exe** and run it (Windows 10 / 11, 64-bit). No installation needed. In ⚙️ Settings you can add Zipbox to the right-click menu. If Windows SmartScreen appears: **More info → Run anyway**.
 
-            **Mac:** `Pakas-x.y.z-mac-arm64.zip` (Apple chip) or `-mac-x64.zip` (Intel). **Linux:** `.AppImage` or `.deb`.
-          files: Pakas.exe
+            **Mac:** `Zipbox-x.y.z-mac-arm64.zip` (Apple chip) or `-mac-x64.zip` (Intel). **Linux:** `.AppImage` or `.deb`.
+          files: |
+            Zipbox.exe
+            Pakas.exe
 
   other:
     needs: release
@@ -36,8 +40,9 @@ jobs:
       contents: write
     with:
       tag: ${{ inputs.tag }}
-      name: Pakas
-      file: Pakas
+      name: Zipbox
+      file: Zipbox
+      old-file: Pakas
       id: lt.vakaris.pakas
       icon: icon.png
       go: "1.25"

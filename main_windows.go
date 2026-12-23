@@ -127,7 +127,7 @@ func onUI(f func()) {
 }
 
 func messageBox(text string) {
-	pMessageBoxW.Call(hwnd, uintptr(unsafe.Pointer(u16(text))), uintptr(unsafe.Pointer(u16("Pakas"))), 0x40)
+	pMessageBoxW.Call(hwnd, uintptr(unsafe.Pointer(u16(text))), uintptr(unsafe.Pointer(u16("Zipbox"))), 0x40)
 }
 
 func openPath(p string) {
@@ -162,7 +162,7 @@ func main() {
 	app.extra = extraAPI
 	url, err := app.serve()
 	if err != nil {
-		messageBox("Pakas: " + err.Error())
+		messageBox("Zipbox: " + err.Error())
 		return
 	}
 
@@ -172,7 +172,7 @@ func main() {
 	wc := wndClassEx{WndProc: syscall.NewCallback(wndProc), Instance: inst, Icon: icon, IconSm: makeIcon(16), Cursor: cursor, ClassName: u16(className)}
 	wc.Size = uint32(unsafe.Sizeof(wc))
 	pRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))
-	hwnd, _, _ = pCreateWindowExW.Call(0, uintptr(unsafe.Pointer(u16(className))), uintptr(unsafe.Pointer(u16("Pakas"))),
+	hwnd, _, _ = pCreateWindowExW.Call(0, uintptr(unsafe.Pointer(u16(className))), uintptr(unsafe.Pointer(u16("Zipbox"))),
 		0x00CF0000, 0x80000000, 0x80000000, 980, 700, 0, 0, inst, 0)
 	if dpi, _, _ := pGetDpiForWindow.Call(hwnd); dpi > 96 {
 		pSetWindowPos.Call(hwnd, 0, 0, 0, uintptr(980*dpi/96), uintptr(700*dpi/96), 0x0002|0x0004)
@@ -188,7 +188,7 @@ func main() {
 	web.SetErrorCallback(func(error) {})
 	if !web.Embed(hwnd) {
 		messageBox(L("Pakui reikia „Microsoft Edge WebView2 Runtime“ (nemokamai iš microsoft.com).",
-			"Pakas needs the “Microsoft Edge WebView2 Runtime” (free from microsoft.com)."))
+			"Zipbox needs the “Microsoft Edge WebView2 Runtime” (free from microsoft.com)."))
 		return
 	}
 	web.SetBackgroundColour(14, 16, 20, 255)
@@ -257,7 +257,7 @@ func wndProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 	return r
 }
 
-// extraAPI: updating Pakas itself
+// extraAPI: updating Zipbox itself
 func extraAPI(w http.ResponseWriter, r *http.Request) bool {
 	out := func(v any) { w.Header().Set("Content-Type", "application/json"); json.NewEncoder(w).Encode(v) }
 	switch r.URL.Path {
@@ -280,7 +280,7 @@ func extraAPI(w http.ResponseWriter, r *http.Request) bool {
 			out(map[string]bool{"ok": true})
 			return true
 		}
-		next, err := downloadUpdate(info.Asset, "Pakas.exe", nil)
+		next, err := downloadUpdate(info.Asset, "Zipbox.exe", nil)
 		if err == nil {
 			var self string
 			if self, err = swapInUpdate(next); err == nil {

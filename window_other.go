@@ -2,7 +2,7 @@
 
 package main
 
-// On a Mac or Linux computer Pakas's page opens in its own app window
+// On a Mac or Linux computer Zipbox's page opens in its own app window
 // (Chrome, Edge, Chromium or Brave in "app" mode), or in the normal browser if none of those is installed.
 
 import (

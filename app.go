@@ -144,7 +144,7 @@ func (a *App) handler() http.Handler {
 	}
 	api := func(path string, f func(w http.ResponseWriter, r *http.Request)) {
 		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
-			if r.Header.Get("X-Pakas") != a.token {
+			if r.Header.Get("X-Zipbox") != a.token {
 				http.Error(w, "forbidden", 403)
 				return
 			}
@@ -356,7 +356,7 @@ func topLevel(info Info) int {
 	return len(seen)
 }
 
-// startArgs reads the command line: "Pakas file.zip" opens it, "--x file" extracts it next to itself, "--zip paths…" packs them.
+// startArgs reads the command line: "Zipbox file.zip" opens it, "--x file" extracts it next to itself, "--zip paths…" packs them.
 func startArgs(args []string) map[string]any {
 	if len(args) == 0 {
 		return nil
